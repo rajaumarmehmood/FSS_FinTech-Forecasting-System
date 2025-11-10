@@ -1,0 +1,18 @@
+{
+  "version": "rf_BTC_USD_24_hours_v20251110_213200",
+  "model_type": "rf",
+  "symbol": "BTC_USD",
+  "horizon": "24_hours",
+  "timestamp": "20251110_213200",
+  "datetime": "2025-11-10T21:32:01.162927",
+  "metrics": {
+    "rmse": 1915.1108362304058,
+    "mae": 1461.799466310164,
+    "r2": 0.729155844843624,
+    "mape": 1.2825223372009793,
+    "direction_accuracy": 48.148148148148145,
+    "oob_score": -0.12025941591047018,
+    "train_samples": 216,
+    "test_samples": 54
+  }
+}

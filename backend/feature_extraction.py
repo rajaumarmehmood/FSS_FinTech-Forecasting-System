@@ -26,7 +26,8 @@ except Exception:
 # Default configuration
 DEFAULT_TICKER = "BTC-USD"
 DEFAULT_START = "2024-01-01" 
-DEFAULT_END = "2025-01-01"
+# Always fetch up to today for continuous learning
+DEFAULT_END = dt.datetime.now().strftime("%Y-%m-%d")
 NEWS_DAYS = 365  # days window for fetching/aggregating news
 DATASET_DIR = "dataset"  # directory to save all dataset files
 

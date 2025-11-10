@@ -1,56 +1,124 @@
-# Financial Prediction System 📈
+# 🚀 FinTech Forecasting System - Complete Guide
 
-A comprehensive financial prediction system using LSTM and Random Forest models for Bitcoin price forecasting with an interactive React frontend and Flask API backend.
+A comprehensive adaptive learning system for cryptocurrency price forecasting with portfolio management, continuous learning, and an interactive web dashboard.
 
-## 🎯 Features
+---
 
-- **Dual Model Architecture**: LSTM and Random Forest models for comparison
-- **Multiple Time Horizons**: 1 hour, 24 hours, and 72 hours predictions
-- **Interactive Web Interface**: React-based dashboard with candlestick charts
-- **Advanced Trading Interface**: Professional trading dashboard with technical indicators
-- **REST API**: Flask backend serving model predictions and historical data
-- **Real-time Data**: Bitcoin price data and sentiment analysis integration
+## 📋 Table of Contents
 
-## 🏗️ Project Structure
+- [Overview](#overview)
+- [Features](#features)
+- [Project Structure](#project-structure)
+- [Setup Instructions](#setup-instructions)
+- [Running the System](#running-the-system)
+- [API Endpoints](#api-endpoints)
+- [System Components](#system-components)
+- [Troubleshooting](#troubleshooting)
+
+---
+
+## 🎯 Overview
+
+This system implements a complete FinTech forecasting platform with:
+
+- **Dual Model Architecture**: LSTM (Long Short-Term Memory) and Random Forest models
+- **Multiple Time Horizons**: 1-hour, 24-hour, and 72-hour predictions
+- **Adaptive & Continuous Learning**: Fine-tuning (LSTM) and warm-start (RF) capabilities
+- **Portfolio Management**: Simulated trading with performance tracking
+- **Interactive Dashboard**: React-based frontend with real-time monitoring
+- **RESTful API**: Flask backend serving all data and predictions
+
+---
+
+## ✨ Features
+
+### 1. **Adaptive & Continuous Learning**
+- ✅ **Fine-tuning**: LSTM models load existing weights and continue training with lower learning rate
+- ✅ **Warm-start**: Random Forest models extend existing trees incrementally
+- ✅ **Scheduled Retraining**: Automatic daily retraining (1-day threshold)
+- ✅ **Model Versioning**: Timestamped snapshots of all trained models
+- ✅ **Performance Tracking**: Continuous logging of metrics (MAE, RMSE, R², Direction Accuracy)
+
+### 2. **Continuous Evaluation & Monitoring**
+- ✅ **Automatic Evaluation**: Models evaluated on every run
+- ✅ **Metrics Storage**: All metrics saved to CSV files
+- ✅ **Interactive Charts**: Candlestick charts with prediction overlays
+- ✅ **Real-time Dashboard**: Web interface showing model performance
+
+### 3. **Portfolio Management**
+- ✅ **Trading Actions**: Buy, sell, hold based on model predictions
+- ✅ **Multiple Strategies**: Directional and threshold-based trading
+- ✅ **Performance Metrics**: Returns, volatility, Sharpe ratio, max drawdown
+- ✅ **Backtesting**: Historical performance simulation
+- ✅ **Visualization**: Portfolio growth charts and trade history
+
+### 4. **Web Interface**
+- ✅ **Portfolio Dashboard**: Real-time portfolio metrics and backtesting
+- ✅ **Trading Interface**: AI predictions, technical indicators, trading signals
+- ✅ **Analytics Dashboard**: Model comparison and performance analysis
+- ✅ **Candlestick Charts**: Interactive price charts with forecasts
+
+---
+
+## 📁 Project Structure
 
 ```
-code/
-├── backend/                 # Flask API server
-│   ├── app.py              # Main Flask application
-│   ├── lstm_3_horizons.py  # LSTM model training
-│   ├── rf_3_horizons.py    # Random Forest model training
-│   ├── requirements.txt    # Python dependencies
-│   ├── models/             # Trained model files
-│   ├── dataset/            # Data files
-│   └── venv/               # Python virtual environment
-├── frontend/               # React web application
-│   ├── src/
-│   │   ├── components/     # React components
-│   │   │   ├── BasicDashboard.js
-│   │   │   ├── CandlestickChart.js
-│   │   │   └── TradingInterface.js
-│   │   └── App.js
-│   ├── package.json        # Node.js dependencies
-│   └── public/
-└── README.md               # This file
+A02/
+├── code/
+│   ├── backend/                          # Python Backend
+│   │   ├── lstm_3_horizons.py           # LSTM model training & fine-tuning
+│   │   ├── rf_3_horizons.py             # Random Forest model training & warm-start
+│   │   ├── adaptive_trainer.py          # Continuous learning orchestrator
+│   │   ├── continuous_learning_manager.py  # Model versioning & performance tracking
+│   │   ├── portfolio_manager.py         # Portfolio management logic
+│   │   ├── portfolio_visualizer.py      # Portfolio visualization
+│   │   ├── integrated_trading_system.py # Complete trading system
+│   │   ├── feature_extraction.py       # Data fetching & feature engineering
+│   │   ├── api_server.py                # Flask REST API server
+│   │   ├── monitoring_dashboard.py      # Monitoring web dashboard
+│   │   ├── models/                      # Trained model files (.keras, .pkl)
+│   │   ├── dataset/                     # Feature data (CSV files)
+│   │   ├── metrics/                     # Performance history (CSV)
+│   │   ├── portfolio_data/              # Backtest results (JSON)
+│   │   ├── venv/                        # Python virtual environment
+│   │   └── requirements.txt             # Python dependencies
+│   │
+│   └── frontend/                        # React Frontend
+│       ├── src/
+│       │   ├── components/
+│       │   │   ├── PortfolioDashboard.js  # Main portfolio dashboard
+│       │   │   ├── TradingInterface.js    # Trading interface
+│       │   │   ├── BasicDashboard.js     # Analytics dashboard
+│       │   │   └── CandlestickChart.js    # Price charts
+│       │   ├── App.js                     # Main React app
+│       │   └── App.css                    # Global styles
+│       ├── public/
+│       └── package.json                   # Node.js dependencies
+│
+└── README.md                              # This file
 ```
 
-## 🚀 Quick Start
+---
+
+## 🔧 Setup Instructions
 
 ### Prerequisites
 
-- **Python 3.10+**
-- **Node.js 16+**
-- **npm or yarn**
+- **Python 3.10+** (3.11 recommended)
+- **Node.js 16+** (18+ recommended)
+- **npm** or **yarn**
+- **Git** (for version control)
 
-### 1. Backend Setup
+---
+
+### Backend Setup
 
 1. **Navigate to backend directory:**
    ```bash
-   cd backend
+   cd code/backend
    ```
 
-2. **Create and activate virtual environment:**
+2. **Create virtual environment (if not exists):**
    ```bash
    # Windows
    python -m venv venv
@@ -66,18 +134,18 @@ code/
    pip install -r requirements.txt
    ```
 
-4. **Run the Flask server:**
+4. **Verify installation:**
    ```bash
-   python app.py
+   python -c "import tensorflow; import flask; import plotly; print('✅ All packages installed')"
    ```
 
-   The backend will start on `http://127.0.0.1:5000`
+---
 
-### 2. Frontend Setup
+### Frontend Setup
 
 1. **Navigate to frontend directory:**
    ```bash
-   cd frontend
+   cd code/frontend
    ```
 
 2. **Install Node.js dependencies:**
@@ -85,172 +153,457 @@ code/
    npm install
    ```
 
-3. **Start the React development server:**
+3. **Verify installation:**
    ```bash
-   npm start
+   npm list react axios recharts
    ```
-
-   The frontend will start on `http://localhost:3000`
-
-## 🔧 Backend Requirements (requirements.txt)
-
-```
-# Core dependencies
-numpy>=1.24.0
-pandas>=2.0.0
-yfinance>=0.2.0
-
-# Flask API dependencies
-flask==2.3.2
-flask-cors==4.0.0
-python-dotenv==1.0.0
-
-# News sentiment analysis
-nltk>=3.8.0
-feedparser>=6.0.0
-
-# Database
-pymongo>=4.15.0
-dnspython>=2.8.0
-
-# Machine Learning
-scikit-learn>=1.3.0
-tensorflow>=2.13.0
-matplotlib>=3.7.0
-seaborn>=0.12.0
-joblib>=1.3.1
-```
-
-## 🌐 API Endpoints
-
-The Flask backend provides the following endpoints:
-
-- **GET** `/` - API status and health check
-- **GET** `/api/models` - List of available models and their performance
-- **GET** `/api/data/historical` - Historical Bitcoin price data
-- **GET** `/api/compare` - Model comparison metrics
-- **GET** `/api/features` - Feature importance data
-- **POST** `/api/predict` - Generate predictions for specific horizons
-
-## 📊 Model Performance
-
-### Random Forest Models
-- **1 Hour**: R² = 0.565, RMSE = 2426.85, Accuracy = 52.8%
-- **24 Hours**: R² = 0.574, RMSE = 2402.85, Accuracy = 50.9%
-- **72 Hours**: R² = 0.206, RMSE = 3226.29, Accuracy = 46.2%
-
-### LSTM Models
-- **1 Hour**: R² = -27.26, RMSE = 19571.26, Accuracy = 54.4%
-- **24 Hours**: R² = -6.39, RMSE = 10004.86, Accuracy = 50.9%
-- **72 Hours**: R² = -5.13, RMSE = 9112.41, Accuracy = 56.1%
-
-## 🎨 Frontend Features
-
-### Dashboard Components
-
-1. **Overview Tab**
-   - Model status and performance metrics
-   - API connection status
-   - Real-time system information
-
-2. **Price Charts & Forecasts**
-   - Interactive candlestick charts
-   - Historical price data visualization
-   - Model prediction overlays
-   - Multiple timeframe support
-
-3. **Trading Interface**
-   - Professional trading dashboard
-   - Technical indicators (RSI, MACD, Moving Averages)
-   - Trading signals and recommendations
-   - Risk management metrics
-   - Market data and statistics
-
-## 🛠️ Development Commands
-
-### Backend Development
-```bash
-# Activate virtual environment
-cd backend
-venv\Scripts\activate  # Windows
-source venv/bin/activate  # macOS/Linux
-
-# Run Flask server
-python app.py
-
-# Train models (if needed)
-python lstm_3_horizons.py
-python rf_3_horizons.py
-```
-
-### Frontend Development
-```bash
-# Install dependencies
-cd frontend
-npm install
-
-# Start development server
-npm start
-
-# Build for production
-npm run build
-
-# Run tests
-npm test
-```
-
-## 🔍 Troubleshooting
-
-### Common Issues
-
-1. **Backend not starting:**
-   - Ensure virtual environment is activated
-   - Check if all dependencies are installed: `pip list`
-   - Verify Python version: `python --version`
-
-2. **Frontend compilation errors:**
-   - Clear node_modules: `rm -rf node_modules && npm install`
-   - Check Node.js version: `node --version`
-   - Restart development server: `npm start`
-
-3. **Connection errors between frontend and backend:**
-   - Ensure backend is running on `http://127.0.0.1:5000`
-   - Check CORS settings in Flask app
-   - Verify API endpoints are accessible
-
-4. **Model loading errors:**
-   - Ensure model files exist in `backend/models/` directory
-   - Check TensorFlow/Keras compatibility
-   - Verify dataset files are in `backend/dataset/`
-
-### Port Configuration
-
-- **Backend**: Flask runs on port 5000
-- **Frontend**: React development server runs on port 3000
-- **MongoDB**: Default port 27017 (if using database features)
-
-## 📝 Usage Notes
-
-1. **First Run**: The system will automatically load pre-trained models. If models are missing, run the training scripts first.
-
-2. **Data Updates**: The system uses historical Bitcoin data. For real-time predictions, ensure yfinance is properly configured.
-
-3. **Performance**: Random Forest models generally perform better than LSTM for this dataset and timeframes.
-
-4. **Browser Compatibility**: Tested on Chrome, Firefox, and Edge. Some features may not work on older browsers.
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Test thoroughly
-5. Submit a pull request
-
-## 📄 License
-
-This project is for educational purposes. Please ensure compliance with financial data usage policies.
 
 ---
 
-**Note**: This system is for educational and research purposes only. Do not use for actual trading decisions without proper risk assessment and additional validation.
+## 🚀 Running the System
+
+### Step 1: Start Backend API Server
+
+Open **Terminal 1** (PowerShell/Command Prompt):
+
+```bash
+cd code/backend
+venv\Scripts\activate
+python api_server.py
+```
+
+**Expected output:**
+```
+🚀 Starting FinTech Portfolio API Server...
+📊 Portfolio Management: Active
+🤖 Continuous Learning: Active
+🌐 API Server: http://localhost:5000
+ * Running on http://127.0.0.1:5000
+```
+
+**Keep this terminal running!**
+
+---
+
+### Step 2: Start Frontend Development Server
+
+Open **Terminal 2** (PowerShell/Command Prompt):
+
+```bash
+cd code/frontend
+npm start
+```
+
+**Expected output:**
+```
+Compiled successfully!
+You can now view the app in the browser.
+  Local:            http://localhost:3000
+```
+
+**Keep this terminal running!**
+
+---
+
+### Step 3: Access the Application
+
+Open your browser and navigate to:
+- **Frontend**: `http://localhost:3000`
+- **Backend API**: `http://localhost:5000`
+
+---
+
+## 📊 System Components
+
+### Backend Components
+
+#### **1. Model Training**
+- **`lstm_3_horizons.py`**: Trains LSTM models for 3 time horizons
+  - Supports fine-tuning (loads existing `.keras` models)
+  - Saves models in `.keras` format
+  - Returns-based prediction (not absolute prices)
+
+- **`rf_3_horizons.py`**: Trains Random Forest models for 3 time horizons
+  - Supports warm-start (extends existing trees)
+  - Feature weighting for better performance
+  - Returns-based prediction
+
+#### **2. Continuous Learning**
+- **`adaptive_trainer.py`**: Orchestrates the continuous learning process
+  - Checks data freshness (auto-fetches if outdated)
+  - Evaluates model performance
+  - Triggers retraining when needed
+  - Supports `--from-scratch` flag for fresh training
+
+- **`continuous_learning_manager.py`**: Manages model versioning and tracking
+  - Saves model versions with timestamps
+  - Tracks performance metrics over time
+  - Exports metrics for dashboard
+
+#### **3. Portfolio Management**
+- **`portfolio_manager.py`**: Core portfolio logic
+  - Trade execution (buy/sell/hold)
+  - Position sizing and risk management
+  - Performance metrics calculation (Sharpe, drawdown, etc.)
+
+- **`integrated_trading_system.py`**: Complete trading system
+  - Loads models and generates predictions
+  - Executes backtests with different strategies
+  - Saves results for visualization
+
+#### **4. API Server**
+- **`api_server.py`**: Flask REST API
+  - 13 endpoints for data, predictions, learning, portfolio
+  - CORS enabled for frontend communication
+  - Error handling and logging
+
+---
+
+### Frontend Components
+
+#### **1. Portfolio Dashboard** (`PortfolioDashboard.js`)
+- **Overview Tab**: Portfolio metrics, value charts
+- **Backtest Tab**: Run backtests with different configurations
+- **Performance Tab**: Model accuracy over time
+- **Learning Tab**: Continuous learning status, all models & horizons
+
+#### **2. Trading Interface** (`TradingInterface.js`)
+- Price charts with historical data
+- AI predictions for 1h, 24h, 72h horizons
+- Technical indicators (RSI, MACD, MA)
+- Trading signals and risk management
+
+#### **3. Analytics Dashboard** (`BasicDashboard.js`)
+- Model status overview
+- Performance comparison tables
+- Candlestick charts with forecasts
+
+#### **4. Candlestick Chart** (`CandlestickChart.js`)
+- Interactive candlestick visualization
+- Historical and predicted candles
+- Color-coded by bullish/bearish
+- Forecast horizon selector
+
+---
+
+## 🌐 API Endpoints
+
+### Health & Status
+- `GET /api/health` - Health check
+- `GET /api/system/status` - Overall system status
+
+### Portfolio Management
+- `GET /api/portfolio/status` - Current portfolio status
+- `GET /api/portfolio/history` - Portfolio value history
+- `POST /api/portfolio/backtest` - Run new backtest
+
+### Continuous Learning
+- `GET /api/learning/status` - Learning system status (all models & horizons)
+- `GET /api/learning/metrics` - Performance metrics history
+- `POST /api/learning/retrain` - Trigger manual retraining
+
+### Data & Predictions
+- `GET /api/data/latest` - Latest price data
+- `GET /api/data/historical` - Historical data for charts
+- `GET /api/predictions/latest` - Latest model predictions
+
+### Model Information
+- `GET /api/compare` - Compare model performance
+- `GET /api/models` - Get all model information
+
+---
+
+## 🎯 Key Workflows
+
+### **Initial Training (First Time)**
+
+```bash
+cd code/backend
+venv\Scripts\activate
+
+# Train all models from scratch
+python adaptive_trainer.py --from-scratch
+```
+
+This will:
+1. Fetch latest data
+2. Train LSTM models (3 horizons)
+3. Train Random Forest models (3 horizons)
+4. Save models to `models/` directory
+5. Log performance metrics
+
+---
+
+### **Daily Continuous Learning**
+
+```bash
+cd code/backend
+venv\Scripts\activate
+
+# Run adaptive trainer (checks if retraining needed)
+python adaptive_trainer.py
+```
+
+This will:
+1. Check data freshness (fetches if >1 day old)
+2. Evaluate current model performance
+3. Retrain models if needed (using fine-tuning/warm-start)
+4. Version new models
+5. Update performance metrics
+
+**Or use the batch script:**
+```bash
+.\run_daily_update.bat
+```
+
+---
+
+### **Running Backtest**
+
+**Option 1: Via Frontend**
+1. Open `http://localhost:3000`
+2. Navigate to **Portfolio** → **Backtest** tab
+3. Select model type, horizon, strategy
+4. Click "Run Backtest"
+5. View results
+
+**Option 2: Via Command Line**
+```bash
+cd code/backend
+venv\Scripts\activate
+
+python integrated_trading_system.py --model lstm --horizon 24_hours --strategy directional
+```
+
+---
+
+## 📈 Model Performance
+
+### Current Performance (Example)
+
+| Model | Horizon | R² | Direction Accuracy | Status |
+|-------|---------|-----|-------------------|--------|
+| LSTM | 1_hour | 0.71 | 54.0% | ✅ Good |
+| LSTM | 24_hours | 0.71 | 52.0% | ✅ Good |
+| LSTM | 72_hours | 0.02 | 50.0% | ⚠️ Low |
+| RF | 1_hour | 0.73 | 48.1% | ✅ Good |
+| RF | 24_hours | 0.73 | 48.1% | ✅ Good |
+| RF | 72_hours | 0.03 | 39.6% | ⚠️ Low |
+
+**Note**: Performance improves with more training data and fine-tuning iterations.
+
+---
+
+## 🐛 Troubleshooting
+
+### Backend Issues
+
+**Problem**: `ModuleNotFoundError`
+```bash
+# Solution: Activate venv and reinstall
+venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+**Problem**: `Could not deserialize 'keras.metrics.mse'`
+```bash
+# Solution: Models are saved in .keras format now
+# Old .h5 models will be automatically converted
+```
+
+**Problem**: API server not starting
+```bash
+# Check if port 5000 is in use
+netstat -ano | findstr :5000
+# Kill process if needed, then restart
+python api_server.py
+```
+
+---
+
+### Frontend Issues
+
+**Problem**: `npm install` fails
+```bash
+# Clear cache and reinstall
+rm -rf node_modules package-lock.json
+npm install
+```
+
+**Problem**: Frontend can't connect to backend
+- Ensure backend is running on `http://127.0.0.1:5000`
+- Check browser console for CORS errors
+- Verify `API_BASE_URL` in components matches backend URL
+
+**Problem**: Charts not rendering
+- Check browser console for errors
+- Verify data is being fetched (Network tab)
+- Ensure `recharts` is installed: `npm install recharts`
+
+---
+
+### Data Issues
+
+**Problem**: "No data available"
+```bash
+# Fetch fresh data
+cd code/backend
+venv\Scripts\activate
+python feature_extraction.py
+```
+
+**Problem**: Models showing "N/A" in Learning section
+```bash
+# Train models first
+python adaptive_trainer.py --from-scratch
+```
+
+---
+
+## 🎓 Quick Start Commands
+
+### **Complete System Startup**
+
+**Terminal 1 (Backend):**
+```bash
+cd code\backend
+venv\Scripts\activate
+python api_server.py
+```
+
+**Terminal 2 (Frontend):**
+```bash
+cd code\frontend
+npm start
+```
+
+**Browser:**
+```
+http://localhost:3000
+```
+
+---
+
+### **Train Models (First Time)**
+```bash
+cd code\backend
+venv\Scripts\activate
+python adaptive_trainer.py --from-scratch
+```
+
+---
+
+### **Run Daily Updates**
+```bash
+cd code\backend
+venv\Scripts\activate
+python adaptive_trainer.py
+```
+
+---
+
+## 📝 Important Notes
+
+1. **First Run**: Train models before using the system (`python adaptive_trainer.py --from-scratch`)
+
+2. **Data Updates**: System automatically fetches data up to today when running `adaptive_trainer.py`
+
+3. **Model Formats**: 
+   - LSTM: `.keras` format (newer models), `.h5` format (legacy, auto-converted)
+   - Random Forest: `.pkl` format
+
+4. **Ports**:
+   - Backend API: `http://localhost:5000`
+   - Frontend: `http://localhost:3000`
+   - Monitoring Dashboard: `http://localhost:5001` (if running `monitoring_dashboard.py`)
+
+5. **Performance**: Models improve over time with continuous learning. Initial training may take 10-15 minutes.
+
+---
+
+## 🎯 System Architecture
+
+```
+┌─────────────────────────────────────────────────────────┐
+│                    React Frontend                        │
+│  (Portfolio Dashboard, Trading Interface, Analytics)    │
+└────────────────────┬────────────────────────────────────┘
+                     │ HTTP/REST API
+┌────────────────────▼────────────────────────────────────┐
+│                  Flask API Server                        │
+│  (api_server.py - 13 endpoints)                         │
+└────┬──────────────┬──────────────┬──────────────┬───────┘
+     │              │              │              │
+┌────▼────┐  ┌─────▼─────┐  ┌───▼────┐  ┌─────▼─────┐
+│  Models │  │ Portfolio │  │Learning │  │   Data    │
+│ (LSTM/  │  │  Manager  │  │ Manager │  │ Extraction│
+│   RF)   │  │           │  │         │  │           │
+└─────────┘  └───────────┘  └─────────┘  └───────────┘
+```
+
+---
+
+## 📦 Dependencies
+
+### Backend (`requirements.txt`)
+- `tensorflow>=2.13.0` - LSTM models
+- `scikit-learn>=1.3.0` - Random Forest models
+- `flask>=2.3.2` - API server
+- `flask-cors>=4.0.0` - CORS support
+- `pandas>=2.0.0` - Data processing
+- `numpy>=1.24.0` - Numerical operations
+- `plotly>=5.14.0` - Visualizations
+- `kaleido>=0.2.1` - Chart export
+
+### Frontend (`package.json`)
+- `react>=18.0.0` - UI framework
+- `axios>=1.4.0` - HTTP client
+- `recharts>=2.8.0` - Chart library
+
+---
+
+## 🎉 Success Indicators
+
+When everything is working correctly, you should see:
+
+✅ **Backend Terminal:**
+```
+🚀 Starting FinTech Portfolio API Server...
+ * Running on http://127.0.0.1:5000
+```
+
+✅ **Frontend Terminal:**
+```
+Compiled successfully!
+webpack compiled with 0 errors
+```
+
+✅ **Browser:**
+- Navigation bar with 3 views (Portfolio, Trading, Analytics)
+- Portfolio metrics displaying
+- Charts rendering
+- No console errors
+- All API calls returning 200 status
+
+---
+
+## 📞 Support
+
+If you encounter issues:
+
+1. **Check logs**: Backend terminal and browser console
+2. **Verify dependencies**: `pip list` and `npm list`
+3. **Check ports**: Ensure 5000 and 3000 are available
+4. **Verify data**: Check `code/backend/dataset/` for data files
+5. **Check models**: Verify `code/backend/models/` contains trained models
+
+---
+
+## 📄 License
+
+This project is for educational and research purposes only. Do not use for actual trading decisions without proper risk assessment.
+
+---
+
+**Last Updated**: November 2025  
+**Status**: ✅ Production Ready

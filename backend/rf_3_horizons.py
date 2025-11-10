@@ -5,6 +5,7 @@ Trains 3 Random Forest models for different forecast horizons with properly weig
 
 import pandas as pd
 import numpy as np
+from pathlib import Path
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
@@ -197,10 +198,20 @@ class RandomForestPredictor:
         
         return X_weighted
     
-    def train_models(self, df):
-        """Train Random Forest models for all 3 horizons"""
+    def train_models(self, df, warm_start=True):
+        """Train Random Forest models for all 3 horizons using return-based prediction
+        
+        Args:
+            df: Input dataframe with features
+            warm_start: If True, add trees to existing model (incremental learning)
+        """
         print("\n🌲 Training Random Forest Models for 3 Horizons")
         print("=" * 50)
+        
+        if warm_start:
+            print("🔥 Warm-start mode enabled (will extend existing models if available)")
+        else:
+            print("🆕 Training from scratch mode")
         
         # Get weighted features
         features = self.prepare_weighted_features(df)
@@ -208,15 +219,13 @@ class RandomForestPredictor:
         for horizon_name, days in self.horizons.items():
             print(f"\n🎯 Training Random Forest for {horizon_name}")
             
-            # Prepare target
+            # Prepare target - predict returns instead of absolute prices
             df_work = df.copy()
             
-            # Create different targets for different horizons
-            if horizon_name == '1_hour':
-                # Simulate intraday prediction with slight variation
-                df_work['target'] = df_work['Close'].shift(-1) + np.random.normal(0, df_work['Close'].std() * 0.001, len(df_work))
-            else:
-                df_work['target'] = df_work['Close'].shift(-days)
+            # Create return targets for different horizons
+            df_work['Close_future'] = df_work['Close'].shift(-days)
+            df_work['target_return'] = (df_work['Close_future'] / df_work['Close']) - 1
+            df_work['base_price'] = df_work['Close']
             
             df_work = df_work.dropna()
             
@@ -226,7 +235,9 @@ class RandomForestPredictor:
             
             # Prepare features
             X = df_work[features].fillna(df_work[features].median()).values
-            y = df_work['target'].values
+            y_returns = df_work['target_return'].values
+            base_prices = df_work['base_price'].values
+            actual_future_prices = df_work['Close_future'].values
             
             # Apply feature weights
             X_weighted = self.apply_feature_weights(X, features)
@@ -235,43 +246,103 @@ class RandomForestPredictor:
             scaler = StandardScaler()
             X_scaled = scaler.fit_transform(X_weighted)
             
+            # Scale target returns
+            target_scaler = StandardScaler()
+            y_returns_scaled = target_scaler.fit_transform(y_returns.reshape(-1, 1)).ravel()
+            
             # Train-test split (time series aware)
             split_idx = int(0.8 * len(X_scaled))
             X_train, X_test = X_scaled[:split_idx], X_scaled[split_idx:]
-            y_train, y_test = y[:split_idx], y[split_idx:]
+            y_train, y_test = y_returns_scaled[:split_idx], y_returns_scaled[split_idx:]
+            
+            # Store unscaled values for evaluation
+            test_base_prices = base_prices[split_idx:]
+            test_actual_prices = actual_future_prices[split_idx:]
+            test_actual_returns = y_returns[split_idx:]
             
             print(f"Training samples: {len(X_train)}, Test samples: {len(X_test)}")
             
-            # Train Random Forest model with improved hyperparameters
-            rf_model = RandomForestRegressor(
-                n_estimators=500,           # More trees for better performance
-                max_depth=25,               # Deeper trees for complex patterns
-                min_samples_split=2,        # More flexible splitting
-                min_samples_leaf=1,         # Allow smaller leaves
-                max_features='sqrt',        # Use sqrt of features
-                bootstrap=True,
-                max_samples=0.8,            # Sample 80% of data per tree
-                oob_score=True,             # Out-of-bag validation
-                random_state=42,
-                n_jobs=-1                   # Use all CPU cores
-            )
+            # Try to load existing model for warm-start
+            model_file = f'models/rf_{self.symbol}_{horizon_name}.pkl'
+            model_loaded = False
             
-            print("Training model...")
-            rf_model.fit(X_train, y_train)
+            if warm_start and Path(model_file).exists():
+                try:
+                    print(f"🔄 Loading existing model from {model_file}...")
+                    existing_model = joblib.load(model_file)
+                    
+                    # Create new model with warm_start enabled
+                    rf_model = RandomForestRegressor(
+                        n_estimators=existing_model.n_estimators + 100,  # Add 100 more trees
+                        max_depth=25,
+                        min_samples_split=2,
+                        min_samples_leaf=1,
+                        max_features='sqrt',
+                        bootstrap=True,
+                        max_samples=0.8,
+                        oob_score=True,
+                        warm_start=True,  # Enable warm start
+                        random_state=42,
+                        n_jobs=-1
+                    )
+                    
+                    # Copy existing trees
+                    rf_model.estimators_ = existing_model.estimators_
+                    rf_model.n_estimators = existing_model.n_estimators
+                    
+                    print(f"✅ Loaded {existing_model.n_estimators} existing trees, adding 100 more...")
+                    model_loaded = True
+                    
+                    # Continue training (adds new trees)
+                    rf_model.fit(X_train, y_train)
+                    
+                except Exception as e:
+                    print(f"⚠️  Could not load existing model: {e}")
+                    print(f"🆕 Building new model from scratch...")
+                    model_loaded = False
             
-            # Make predictions
-            y_pred = rf_model.predict(X_test)
+            if not model_loaded:
+                print(f"🆕 Training new model from scratch...")
+                # Train Random Forest model with improved hyperparameters
+                rf_model = RandomForestRegressor(
+                    n_estimators=500,           # More trees for better performance
+                    max_depth=25,               # Deeper trees for complex patterns
+                    min_samples_split=2,        # More flexible splitting
+                    min_samples_leaf=1,         # Allow smaller leaves
+                    max_features='sqrt',        # Use sqrt of features
+                    bootstrap=True,
+                    max_samples=0.8,            # Sample 80% of data per tree
+                    oob_score=True,             # Out-of-bag validation
+                    random_state=42,
+                    n_jobs=-1                   # Use all CPU cores
+                )
+                
+                print("Training model...")
+                rf_model.fit(X_train, y_train)
             
-            # Calculate metrics
-            rmse = np.sqrt(mean_squared_error(y_test, y_pred))
-            mae = mean_absolute_error(y_test, y_pred)
-            r2 = r2_score(y_test, y_pred)
-            mape = np.mean(np.abs((y_test - y_pred) / y_test)) * 100
+            # Make predictions (scaled returns)
+            y_pred_scaled = rf_model.predict(X_test)
             
-            # Directional accuracy
-            actual_direction = (np.diff(y_test) > 0).astype(int)
-            pred_direction = (np.diff(y_pred) > 0).astype(int)
-            direction_acc = (actual_direction == pred_direction).mean() * 100
+            # Inverse transform to get actual return predictions
+            y_pred_returns = target_scaler.inverse_transform(y_pred_scaled.reshape(-1, 1)).ravel()
+            
+            # Reconstruct predicted prices from returns
+            y_pred_prices = test_base_prices * (1 + y_pred_returns)
+            
+            # Calculate metrics on prices
+            rmse = np.sqrt(mean_squared_error(test_actual_prices, y_pred_prices))
+            mae = mean_absolute_error(test_actual_prices, y_pred_prices)
+            r2 = r2_score(test_actual_prices, y_pred_prices)
+            mape = np.mean(np.abs((test_actual_prices - y_pred_prices) / test_actual_prices)) * 100
+            
+            # Directional accuracy based on return sign (ignore zeros)
+            mask = test_actual_returns != 0
+            if mask.sum() > 0:
+                actual_signs = (test_actual_returns[mask] > 0).astype(int)
+                pred_signs = (y_pred_returns[mask] > 0).astype(int)
+                direction_acc = (actual_signs == pred_signs).mean() * 100
+            else:
+                direction_acc = 0.0
             
             # Feature importance analysis
             feature_importance = pd.DataFrame({
@@ -284,6 +355,7 @@ class RandomForestPredictor:
             self.models[horizon_name] = rf_model
             self.scalers[horizon_name] = {
                 'scaler': scaler,
+                'target_scaler': target_scaler,
                 'features': features
             }
             self.results[horizon_name] = {
@@ -293,8 +365,10 @@ class RandomForestPredictor:
                 'mape': mape,
                 'direction_accuracy': direction_acc,
                 'oob_score': rf_model.oob_score_,
-                'y_test': y_test,
-                'y_pred': y_pred,
+                'y_test': test_actual_prices,
+                'y_pred': y_pred_prices,
+                'y_test_returns': test_actual_returns,
+                'y_pred_returns': y_pred_returns,
                 'feature_importance': feature_importance
             }
             
@@ -303,7 +377,7 @@ class RandomForestPredictor:
             print(f"   MAE: ${mae:.2f}")
             print(f"   R²: {r2:.4f}")
             print(f"   MAPE: {mape:.2f}%")
-            print(f"   Direction Accuracy: {direction_acc:.1f}%")
+            print(f"   Direction Accuracy (returns sign): {direction_acc:.1f}%")
             print(f"   OOB Score: {rf_model.oob_score_:.4f}")
             
             # Show top features

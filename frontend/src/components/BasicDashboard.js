@@ -21,9 +21,9 @@ const BasicDashboard = () => {
       setLoading(true);
       setError(null);
 
-      // Test just one endpoint first
-      const modelsRes = await axios.get(`${API_BASE_URL}/api/models`);
-      setModels(modelsRes.data);
+      // Fetch models info with symbol parameter
+      const modelsRes = await axios.get(`${API_BASE_URL}/api/models?symbol=BTC_USD`);
+      setModels(modelsRes.data.data);
       
     } catch (err) {
       setError('Failed to fetch data from API. Please ensure the backend is running.');
@@ -148,9 +148,9 @@ const BasicDashboard = () => {
               <div className="summary-card">
                 <h3>Performance Summary</h3>
                 <div className="card-content">
-                  {models?.models?.map(model => (
+                  {models?.models?.filter(m => m.performance).slice(0, 6).map(model => (
                     <p key={model.id}>
-                      <strong>{model.horizon}:</strong> R² = {model.performance?.r2?.toFixed(3) || 'N/A'}
+                      <strong>{model.name}:</strong> R² = {model.performance?.r2?.toFixed(3) || 'N/A'} | Dir Acc = {model.performance?.direction_accuracy?.toFixed(1) || 'N/A'}%
                     </p>
                   ))}
                 </div>

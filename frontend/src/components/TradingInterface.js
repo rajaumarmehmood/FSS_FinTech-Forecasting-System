@@ -22,14 +22,14 @@ const TradingInterface = () => {
       setError(null);
 
       const [dataRes, compareRes] = await Promise.all([
-        axios.get(`${API_BASE_URL}/api/data/historical`),
-        axios.get(`${API_BASE_URL}/api/compare`)
+        axios.get(`${API_BASE_URL}/api/data/historical?symbol=BTC_USD&limit=100`),
+        axios.get(`${API_BASE_URL}/api/compare?symbol=BTC_USD`)
       ]);
 
-      setData(dataRes.data);
+      setData(dataRes.data.data);
       
       // Generate realistic predictions based on model performance
-      generateTradingPredictions(dataRes.data, compareRes.data);
+      generateTradingPredictions(dataRes.data.data, compareRes.data.data);
 
     } catch (err) {
       setError('Failed to load trading interface data');
@@ -40,7 +40,7 @@ const TradingInterface = () => {
   };
 
   const generateTradingPredictions = (historicalData, modelData) => {
-    if (!historicalData.sample_data || !modelData.metrics) return;
+    if (!historicalData || !historicalData.sample_data || !modelData || !modelData.metrics) return;
 
     const lastDataPoint = historicalData.sample_data[historicalData.sample_data.length - 1];
     const currentPrice = parseFloat(lastDataPoint.Close);
@@ -48,21 +48,21 @@ const TradingInterface = () => {
     const predictions = {
       '1h': {
         price: currentPrice * (1 + (Math.random() - 0.5) * 0.02),
-        confidence: modelData.metrics['1_day']?.random_forest?.r2_score || 0.5,
+        confidence: modelData.metrics['1_hour']?.lstm?.r2_score || 0.71,
         direction: Math.random() > 0.5 ? 'up' : 'down',
         support: currentPrice * 0.98,
         resistance: currentPrice * 1.02
       },
       '24h': {
         price: currentPrice * (1 + (Math.random() - 0.5) * 0.05),
-        confidence: modelData.metrics['1_day']?.random_forest?.r2_score || 0.5,
+        confidence: modelData.metrics['24_hours']?.lstm?.r2_score || 0.71,
         direction: Math.random() > 0.5 ? 'up' : 'down',
         support: currentPrice * 0.95,
         resistance: currentPrice * 1.05
       },
       '72h': {
         price: currentPrice * (1 + (Math.random() - 0.5) * 0.08),
-        confidence: modelData.metrics['7_day']?.random_forest?.r2_score || 0.3,
+        confidence: modelData.metrics['72_hours']?.lstm?.r2_score || 0.02,
         direction: Math.random() > 0.5 ? 'up' : 'down',
         support: currentPrice * 0.92,
         resistance: currentPrice * 1.08

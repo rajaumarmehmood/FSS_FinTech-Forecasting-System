@@ -1,0 +1,17 @@
+{
+  "version": "lstm_BTC_USD_1_hour_v20251110_213155",
+  "model_type": "lstm",
+  "symbol": "BTC_USD",
+  "horizon": "1_hour",
+  "timestamp": "20251110_213155",
+  "datetime": "2025-11-10T21:31:55.658287",
+  "metrics": {
+    "rmse": 1813.9504134496449,
+    "mae": 1350.9965591812556,
+    "r2": 0.7132084975634909,
+    "mape": 1.1918383178751388,
+    "direction_accuracy": 54.0,
+    "train_samples": 200,
+    "test_samples": 50
+  }
+}
